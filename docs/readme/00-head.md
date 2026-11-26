@@ -26,4 +26,16 @@ $ ./nix-eval.sh --expr '(import ./proof-check.nix { file = ./proof.kif; })'
 "proof: 9 steps, independently re-checked ✓"
 ```
 
-**Contents:** [Quick start](#quick-start) · [What it is](#what-it-is) · [Status](#status) · [Architecture](#architecture) · [CLI cheatsheet](#cli-cheatsheet) · [Extension contract](#extension-contract) · [Application bootstraps](#application-bootstraps) · [Coverage](#coverage) · [The demo](#the-demo) · [Metavisor live loop](#metavisor-live-loop) · [Repository layout](#repository-layout) · [Documentation map](#documentation-map)
+**Where to start:**
+
+| I want to… | Read |
+|------------|------|
+| Understand the idea | [What it is](#what-it-is) |
+| Try it | [Quick start](#quick-start) |
+| See the proof in action | [The demo](#the-demo) |
+| Know what is real | [Status](#status) |
+| Learn the design | [Architecture](#architecture) |
+| Look up a command | [CLI cheatsheet](#cli-cheatsheet) |
+| Add a capability | [Extending sumonix](#extending-sumonix) |
+| Run it on a host | [Operating sumonix](#operating-sumonix) |
+| Find a file or doc | [Reference](#reference) |

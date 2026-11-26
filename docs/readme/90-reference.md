@@ -1,4 +1,8 @@
-## Repository layout
+## Reference
+
+The stable map, the maintenance rules, and the license.
+
+### Repository layout
 
 ```text
 ├── kif.nix                    # SUO-KIF parser
@@ -87,7 +91,7 @@
 └── .spdx-cache.json           # SPDX license cache (for audit)
 ```
 
-### The local store, in one paragraph
+#### The local store, in one paragraph
 
 This repository keeps two Nix stores inside the checkout. `.nix-store/` is the
 **eval store**: store paths are rewritten to the repository prefix, so it is

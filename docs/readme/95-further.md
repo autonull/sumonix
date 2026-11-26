@@ -1,4 +1,4 @@
-## Documentation map
+### Documentation and contributing
 
 The README is the complete, self-contained reference. The documents below are
 additional project records, not alternate descriptions of the system.
@@ -14,7 +14,7 @@ additional project records, not alternate descriptions of the system.
 | [`spike/demo.sh`](spike/demo.sh) | Capability discovery VM (boots NixOS, runs the reasoner inside). |
 | [`sumo.full/NOTICE.md`](sumo.full/NOTICE.md) | SUMO license (IEEE). |
 
-### Contributing
+#### Contributing
 
 ```bash
 ./run-tests.sh              # 27 tests, eval-only

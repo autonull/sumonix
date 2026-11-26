@@ -1,4 +1,10 @@
-## Extension contract
+## Extending sumonix
+
+The kernel stays fixed; the surface grows by modules. Three questions matter
+when you add a capability: what is allowed, what is covered today, and what
+should be built next.
+
+### Extension contract
 
 **Rule zero:** a capability that needs unbounded FOL or unbounded
 satisfiability on this ontology belongs in **offline tooling** or
@@ -7,7 +13,7 @@ satisfiability on this ontology belongs in **offline tooling** or
 Every capability below is an accepted obligation. It either has a test or a
 documented reject path. Nothing is admitted by accident.
 
-### Implemented in the engine (T2.x / P3)
+#### Implemented in the engine (T2.x / P3)
 
 | Capability | Extension point | Milestone | Termination | Proof tag |
 |------------|-----------------|-----------|-------------|-----------|
@@ -21,7 +27,7 @@ documented reject path. Nothing is admitted by accident.
 | Aggregates & arithmetic | builtins registry (`greaterThan`, `subsetOf`, …) | P3 / T2.6 | pure Nix comparisons | `by builtin#<name>` |
 | Non-ground `ask` + aggregates | IR `aggregate` with group-by | T2.6 | finite solutions | `by aggregate#count` |
 
-### Planned extensions (T3.x)
+#### Planned extensions (T3.x)
 
 | Capability | Extension point | Milestone | Termination | Proof tag |
 |------------|-----------------|-----------|-------------|-----------|
@@ -31,7 +37,7 @@ documented reject path. Nothing is admitted by accident.
 | Parallel eval | semi-naive rounds are set-parallel | T3.2 | unchanged | unchanged |
 | Temporal/Modal | binary predicates + dedicated module | T3.3 | finite time atoms | modal tags |
 
-### Excluded from the eval path
+#### Excluded from the eval path
 
 | Capability | Reason |
 |------------|--------|

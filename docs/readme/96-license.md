@@ -1,4 +1,4 @@
-## License
+### License
 
 **LGPL-2.1** — same as Nix and mlnix. `COPYING` is a byte-for-byte copy of
 Nix's `COPYING`.

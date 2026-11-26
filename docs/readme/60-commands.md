@@ -53,7 +53,7 @@ sumo whatif
 sumo guard
 ```
 
-### Operate
+### Host operations
 
 | Command | What it answers |
 |---------|-----------------|
@@ -70,7 +70,7 @@ sumo repair --configuration /etc/nixos/configuration.nix
 sumo gate --configuration /etc/nixos/configuration.nix
 ```
 
-### Extend
+### Extension commands
 
 | Command | What it answers | State |
 |---------|-----------------|-------|

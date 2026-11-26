@@ -78,10 +78,3 @@ In your `flake.nix`:
 
 The packaged CLI is available with `nix run github:autonull/sumonix`, or as
 the derivation `nix build .#sumo-cli`.
-
-### What to read next
-
-- [CLI cheatsheet](#cli-cheatsheet) — every command, flag, and environment variable.
-- [Status](#status) — what ships today, the benchmark, and the honest limits.
-- [The demo](#the-demo) — the five scenes and what each one proves.
-- [Metavisor live loop](#metavisor-live-loop) — the real NixOS-in-Podman run.

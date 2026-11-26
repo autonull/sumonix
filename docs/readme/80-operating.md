@@ -1,4 +1,9 @@
-## Metavisor live loop
+## Operating sumonix
+
+The same engine runs against a live host. The metavisor loop turns declarations
+and observations into drift, violations, and verified repairs.
+
+### Metavisor live loop
 
 `./tools/metavisor-tour.sh` drives three metavisor scenes against a real
 NixOS-in-Podman systemd host — no fixtures, no mocks.
@@ -17,7 +22,7 @@ sudo sysctl -w kernel.unprivileged_userns_clone=1
 | 2. Live drift | The declared unit is stopped; one timer tick later `sumo status` and the journal carry the drift with its proof. An undeclared listener is a violation, not a guess. | The running system is held to its declaration. |
 | 3. Verified repair | `sumo repair` ranks single-option patches, each re-lifted and re-gated; the top patch is applied and the system rebuilds through the same gate. | The fix is verified before a human applies it. |
 
-### Scene 1: The gate
+#### Scene 1: The gate
 
 A NixOS module with a wildcard postgres listener and a closed firewall fails
 `sumo gate` with a proof naming both option paths:
@@ -38,7 +43,7 @@ gate: violation — the configuration contradicts system.kif
   (firewallTcpOption "networking.firewall.allowedTCPPorts")    asserted
 ```
 
-### Scene 2: Live drift
+#### Scene 2: Live drift
 
 The declared unit is stopped; one timer tick later `sumo status` and the
 journal carry the drift with its proof. A listener nobody declared is a
@@ -73,7 +78,7 @@ $ run the metavisor tick
 journal: rogueListener process=nc addr=0.0.0.0 port=9999 (proof sha256:<hash>)
 ```
 
-### Scene 3: Verified repair
+#### Scene 3: Verified repair
 
 `sumo repair` ranks single-option patches, each re-lifted and re-gated; the top
 patch is applied and the whole system rebuilds through the same gate:
@@ -100,7 +105,7 @@ $ nixos-rebuild build   # the gate runs inside the rebuild
 nixos-rebuild build: gate passed, the patched system built
 ```
 
-### How it works
+#### How it works
 
 | Step | Command | What happens |
 |------|---------|--------------|
@@ -114,7 +119,7 @@ nixos-rebuild build: gate passed, the patched system built
 | 8 | `sumo repair` | Ranks 3 patches (open port, bind localhost, disable service) |
 | 9 | Apply #1 + rebuild | System rebuilds through gate → passes |
 
-### Full normalized transcript
+#### Full normalized transcript
 
 ```console
 
