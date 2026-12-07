@@ -9,34 +9,54 @@
 
 The product, without qualification:
 
-> **`sumo` refuses to evaluate a declared configuration that fails policy, and returns a finding, a proof a separate checker re-runs from a self-contained bundle, and a ranked repair.** The proof is a substitutable check artifact; a check derivation does not stop `system.build.toplevel`, and this document does not claim it does.
+> **`sumo` refuses to evaluate a configuration that fails the lint-level policy slice, and returns a finding, a proof a separate checker re-runs from a self-contained bundle, and a ranked repair.** The full gate is a substitutable check/CI artifact; a check derivation does not stop `system.build.toplevel`, and this document does not claim it does.
 
-**No capability is traded for simplicity.** Same profiles, same coverage calculus, same federation and control, same 12 builtins, same 27 tests, same 56 requirements. What is removed is duplication: one lift per platform, one proof array, one refutation certificate, one test partition split, one explain verb, one bundle. §0.2 lists each reduction with the capability it preserves.
+**No capability is traded for simplicity.** Same profiles, same coverage calculus, same federation and control, same 12 builtins, same 27 tests, same 56 requirements. What is removed is duplication: one lift per platform, one proof array, one refutation certificate, one test partition split, one explain verb, one bundle. §0.4 lists each reduction with the capability it preserves.
 
-**Stop rule.** This is the last specification revision. Three probes (§0.4) decide the product shape. If a probe fails, the shape changes; the answer is code and measurement, not another document.
+**Stop rule.** This is the last specification revision. Three probes (§0.6) decide the product shape. If a probe fails, the shape changes; the answer is code and measurement, not another document.
 
 ---
 
 ## 0. Delta and scope
 
-### 0.1 What changed (review fixes)
+### 0.1 Normative order and single source
 
-| Id | Defect | Fix |
+| Question | Single source |
+|---|---|
+| what the system does | Part I (§1–§13) |
+| what changed, and why | Appendix D (the change index) |
+| what is planned | §14 |
+| what is required | §15 (traceability only; Part I is normative) |
+| what is simplified, and the capability kept | §0.4 |
+| why, risks, limits | Part III (§16–§18) |
+
+No rule lives in two places. A table that repeats a rule is a *view* of the section it names; the schemas live in §1, §6.2 and §10 and are generated from `spec/schemas/` (K8). The test counts live in §13.1; the budgets live in §2.3; the reason codes live in §1.8.
+
+### 0.2 Profiles
+
+| Profile | Delivers | Requires |
 |---|---|---|
-| **D1** | `gate` could not return `clear`: the spec allowed ground goals only, and `gate` has no goal argument | §4.3 gate decomposition: subjects from a guard family, one ground refutation per subject, complete inventory required |
-| **D2** | Refutation was `U^k`: four free variables ⇒ 10¹²+ instances | §4.4 join-driven refutation; survivors are the budget unit |
-| **D3** | Positive IDB premises make absence recursive and unbounded | §3.3 rule 11: clear-eligible bodies are EDB-only; IDB-positive policies are findings-only (`clearNotEligible`) |
-| **D4** | A failed negative premise (the atom exists) had no witness kind | §1.5 `present` node |
-| **D5** | Appendix A regressed: string ports, an unbound repair, missing `context.source` | §8.1 numeric ports; §6.1 positive-bound repairs; App. A generated |
-| **D6** | Builtin/schema drift: `err` tag, `count`'s `k`, overloaded `greaterThan`, `x.y.x` | §1.1 `{"ok"|"err"}` results, `count/2`, type-directed comparison, `x.y.*`, sort-then-normalize |
-| **D7** | A dropped chunk leaves a consistent smaller world | §1.3 signed manifest pinned in `context`; dropped-chunk and dropped-claim tamper |
-| **D8** | The headline claimed `system.checks` blocks the system build | §9.4 two tiers, stated honestly; `config-gate.nix:22,57` open-goal `pass` is fixed |
-| **D9** | The verdict cache key included `evaluatedAt`, so it never hit | §7 reasoning key + freshness band key |
-| **D10** | `intakeAt` unpinned, `inconsistentPolicy` global, T1 per-engine re-lift, bundle drift | §1.9, §6.3, §5.4, §5.3, App. C |
-| **A/B** | Join enumeration; the lift as the trust boundary | §4.4; §9.2 lift purity, manifest, determinism |
-| **C1–C8** | `believed` accepted failed proofs; set-like vs ranked arrays; freshness algebra; `gate` algorithm; bundle `proof`/`proofs`; door; verb table | §1.7, §1.6, §1.9, §4.3, §5.3, §9.4, §8 |
+| **`lint`** | parse, arity, well-formedness, vacuity warnings, cheap Nix checks; no proofs | parser, Nix engine |
+| **`explain`** | findings + proof + checker | Go engine, proof, checker |
+| **`gate`** | explain + repairs + exit codes | explain + `plan` |
+| **`pass`** | coverage + bounded cell + `pass` | gate + coverage |
+| **`federate`** | signed claims, HTTP, intake | explain + wire |
+| **`control`** | apply + journal + rollback | gate + control |
 
-### 0.2 What got simpler, and why nothing is lost
+An undeclared profile returns `unsupported(profileNotImplemented)`. **Mode S is the product.** `federate` and `control` are demand-gated.
+
+### 0.3 Modes and non-goals
+
+| Mode | Shape | Wire | Keys |
+|---|---|---|---|
+| **S** | one instance, ≥1 platform, one owner | none | none |
+| **C** | ≥2 instances, one owner, one host | host-local | claims + manifest signed |
+| **F** | multiple owners, one organization | required | claims + peers |
+| **X** | multiple organizations | — | refused (`crossOrgUnsupported`) |
+
+v1 non-goals: fleet-wide `pass`; distributed fixpoint, consensus or global clock; WFS, congruence, intervals, soft rules, `<=>`, `forall`, `exists`, disjunctive heads; IDB negation; Java/Graal engine; custom wire framing; gossip or multi-writer store; epochs, revocation or ceremony; SUMO upper ontology in the core; cross-engine byte identity; canonical proof selection.
+
+### 0.4 What got simpler, and why nothing is lost
 
 | K | Simplification | Capability preserved |
 |---|---|---|
@@ -49,7 +69,7 @@ The product, without qualification:
 | **K7** | **`absent` and `refute` are `full`-profile node kinds**, not v1 kinds. | v1 has no IDB-positive clear, so no v1 proof needs them; the `full` profile keeps them specified (§5.1). |
 | **K8** | **One schema source**: JSON Schemas are normative; Markdown, vectors and Appendix A are generated. | Nothing is expressed only in prose; drift becomes a CI failure. |
 
-### 0.3 Top five
+### 0.5 Top five
 
 1. Fragment + gate decomposition + join refutation (§3.3, §4.3, §4.4).
 2. Single deterministic lift, manifest, `lift-stable` (§9.2, §13.2).
@@ -57,7 +77,7 @@ The product, without qualification:
 4. Freshness algebra and pinned skew (§1.9).
 5. Two-tier door and deterministic timeless proofs (§9.4).
 
-### 0.4 The three probes (before M0b)
+### 0.6 The three probes (before M0b)
 
 | Probe | Question | Kill |
 |---|---|---|
@@ -65,15 +85,15 @@ The product, without qualification:
 | `bench/probe lift` | Re-lift the same pinned config twice: identical claim id and manifest id? | If not, the lift contract is wrong; fix before any gate work |
 | `bench/probe door` | Pure-Nix eval gate overhead on the 395-fact postgres config; does `mkChecked` throw with a re-checkable proof? | If the door cannot refuse eval within budget, the headline falls back to CI |
 
-Probes are synthetic (no VM, no network), live in `./bench/probe`, and are measured. Measurements set the budgets in §2.
+Probes are synthetic (no VM, no network), live in `./bench/probe`, and are measured. Measurements set the budgets in §2.3.
 
-### 0.5 Invariants
+### 0.7 Invariants
 
 | Id | Invariant | Test |
 |---|---|---|
 | **V1** | Never a false `pass`. | coverage suite |
 | **V2** | Never a false `clear`: every absence is a verified refutation over a complete, fresh, artifact/sealed inventory. | refutation suite |
-| **V3** | Every verdict carries a proof re-checkable offline from a bundle. | bundle suite |
+| **V3** | Every `proved` verdict carries a proof re-checkable offline from a bundle; `believed`/`assumed` are labelled and never claim `pass`. | bundle suite |
 | **V4** | Same engine, same inputs, same pins, same bytes, twice. | hash vectors |
 | **V5** | Every gap is an explicit `unknown`/`unsupported` with a code. | reason-code suite |
 | **V6** | Actuation is local and verified by the target. | control suite |
@@ -116,7 +136,7 @@ Result := {"ok": Term} | {"err": Code}
 | `observedAt` | int | `0` for declarations and fixtures; a sensor timestamp for observations, never `currentTime` |
 | `ttl` | int | seconds; `0` for declarations and fixtures |
 | `versionToken` | string \| null | sealed snapshot id |
-| `contentHash` | string | `hash("sumo-fact", canonical(fact without meta.contentHash))` |
+| `contentHash` | string | defined in §2.2 |
 
 Three names, never one ambiguous "grade": `FactMeta.sensorGrade`, `Verdict.support.grade` (`proved | believed | assumed`), and a policy `requireGrade` (`{kind:"sensor"|"support", value}`).
 
@@ -127,7 +147,8 @@ Declared facts: `source = declared`, `sensorGrade = artifact`, `window = null`, 
 ```json
 {"v":"sumo-claim/1","id":"sha256:...","scope":"host:web-1",
  "facts":[...],
- "source":{"lens":"nixos","artifact":"sha256:..."},
+ "source":{"lens":"nixos","artifact":"sha256:...","flakeLock":"sha256:...",
+           "nixVersion":"2.24.9","modules":["sha256:..."]},
  "completeFor":[{"family":"declaredService"},{"family":"declaredFirewall"}],
  "snapshot":null,
  "clock":{"intakeAt":1765000000,"senderTimestamp":1765000000},
@@ -138,11 +159,11 @@ Declared facts: `source = declared`, `sensorGrade = artifact`, `window = null`, 
 {"v":"sumo-manifest/1","id":"sha256:...","artifact":"sha256:...",
  "chunks":[{"claim":"sha256:...","families":["declaredService"],"facts":412},
            {"claim":"sha256:...","families":["declaredFirewall"],"facts":9}],
- "families":["declaredService","declaredFirewall"]}
+ "families":["declaredService","declaredFirewall"],"sig":null}
 ```
 
-- `completeFor` lists **families**; it is claim metadata, never a relation.
-- `manifest.id = hash("sumo-manifest", canonical(manifest without id and sig))`.
+- `facts` is sorted by `contentHash`; `completeFor` and `chunks` are sorted; `completeFor` lists **families** and is claim metadata, never a relation.
+- `manifest.id` is defined in §2.2.
 - Absence of family `F` means absent from **every** manifest chunk owning `F` at that artifact. The checker requires the bundle's claims to be exactly the manifest's chunks (`manifestMismatch`), each chunk's fact count to match, and the union of chunk `families` to equal the union of the claims' `completeFor`. A dropped chunk is therefore detectable (D7).
 - A family over 10,000 facts or 1 MiB ⇒ `resourceLimitExceeded`; a truncated claim never claims completeness.
 - Mode C signs the manifest with the lift key. Mode S trusts the local lift; V2 therefore holds **relative to the local manifest**, and mode C is what makes it hold against the lift key.
@@ -154,14 +175,13 @@ Declared facts: `source = declared`, `sensorGrade = artifact`, `window = null`, 
  "goal":{"pred":"violation","args":[["sym","services.postgresql"],["sym","NoFirewallAllowance"]]},
  "context":{"profile":"gate","semanticsVersion":"sumo-sem/1",
    "claims":["sha256:..."],"manifest":"sha256:...","policies":["sha256:..."],
-   "source":{"artifact":"sha256:...","flakeLock":"sha256:...","nixVersion":"2.24.9","modules":["sha256:..."]},
-   "limits":{"refutationCandidates":200000,"refutationSurvivors":10000,"proofNodes":50000},
+   "limits":{ ... },
    "evaluatedAt":0,"clock":{"maxSkew":300},
    "engine":{"name":"sumo","version":"0.1.0"}},
  "nodes":[...],"root":"sha256:..."}
 ```
 
-Pins are mandatory: profile, semantics version, claim ids, manifest id, policy ids, evaluation closure, limits, `evaluatedAt`, clock policy, engine id. Unresolved pins ⇒ `pinMismatch`.
+Each claim pins the evaluation closure in `source`; the proof cites claim ids, and all cited claims must agree on `source` (`pinMismatch`). `goal` is a goal pattern (§1.6); a ground goal has no `var`. `status ∈ violation|clear|unknown`; `pass` is added by the verdict, not the proof. `limits` is the snapshot in force; defaults and units are §2.3. Pins are mandatory: profile, semantics version, claim ids, manifest id, policy ids, evaluation closure, limits, `evaluatedAt`, clock policy, engine id. Unresolved pins ⇒ `pinMismatch`.
 
 ### 1.5 Proof nodes
 
@@ -175,7 +195,7 @@ v1 kinds:
 | `naf` | `atom`, `family`, `claims[]`, `basis` | a **successful** negative premise |
 | `present` | `atom`, `claims[]` | a **failed** negative premise: the atom exists |
 | `refuted` | `goal`, `guard`, `basis`, `subjects[]`, `items[]` | the **clear certificate** |
-| `blocked` | `rule`, `reason`, `missing` | an undecidable instance |
+| `blocked` | `goal`, `rule`, `reason`, `missing` | an undecidable instance; `rule` is `null` when the whole goal is blocked |
 
 ```json
 {"id":"sha256:...","kind":"refuted",
@@ -186,6 +206,7 @@ v1 kinds:
  "items":[{"rule":"sha256:...","bindings":{"svc":["sym","services.postgresql"],"...":"..."},"child":"sha256:..."}]}
 ```
 
+- A `goal` is a **goal pattern**: its arguments may contain `var`; a ground goal contains none, and a `violation` finding is an instance of the pattern.
 - `refuted` is the root of a `clear` proof (K3). `subjects` is the complete guard inventory; `items` are the survivors, sorted by `(rule, canonical bindings)`; every `child` is a `present` or a false `builtin` node.
 - `naf` and `present` are duals: a successful negative premise vs a failed one.
 - `absent` and `refute` are `full`-profile kinds (positive IDB refutation); v1 never emits them (K7).
@@ -198,7 +219,7 @@ v1 kinds:
  "goal":{...},
  "findings":[{"id":"sha256:...","policy":"NoFirewallAllowance",
    "subject":["sym","services.postgresql"],"fact":{...},"status":"current"}],
- "coverage":null,"cell":null,
+ "coverage":null,
  "relativeTo":{"feed":null,"evaluatedAt":0},
  "support":{"grade":"proved","freshness":"fresh"},
  "reasons":[],"proofs":["sha256:..."],
@@ -208,7 +229,7 @@ v1 kinds:
 - `findings` are ordered by id; `repairs` by rank (new findings, diff size, edits, policy, path) then id; `claims`, `reasons`, `discharges`, `completeFor`, manifest chunks and `set` terms are sorted sets.
 - `proofs[]` has one element for a ground goal, one per finding for an open goal, and one certificate per policy for `clear` (K2).
 - `support.grade` ∈ `proved` (the proof re-checks), `believed` (the proof was absent), `assumed` (unsigned local fixture, Mode S only).
-- `support.freshness` is the minimum band over cited `naf`/`present` bases and `refuted.basis`, as of `evaluatedAt`.
+- `support` may be `null` for `unknown`/`unsupported`; otherwise `support.freshness` is the minimum band over cited `naf`/`present` bases and `refuted.basis`, as of `evaluatedAt`.
 - `evidenceRepairs[]` is machine-readable (§6.4).
 
 ### 1.7 Statuses and intake grades
@@ -217,11 +238,11 @@ v1 kinds:
 |---|---|---|
 | `violation` | a finding was derived (current or historical) | `1` |
 | `clear` | no finding; every absence verified; **not compliance** | `0` |
-| `pass` | `clear` + bounded cell + exact coverage + fresh feeds | `0` |
+| `pass` | `clear` + bounded cell + exact coverage + fresh feeds (conditions: §10) | `0` |
 | `unknown` | a premise is missing, stale, blocked or over budget | `2` |
 | `unsupported` | form, profile, pin or dialect not supported | `2` |
 
-Lattice: `unsupported ⊑ unknown ⊑ pass` for compliance; `clear` and `violation` are findings-level. Mixed-scope join: any finding ⇒ `violation`; else any unknown/unsupported ⇒ `unknown`; else all cells covered ⇒ `pass`; else `clear`.
+Lattice: `unsupported ⊑ unknown ⊑ pass` for compliance; `clear` and `violation` are findings-level. Mixed-scope join: any finding ⇒ `violation`; else any unknown/unsupported ⇒ `unknown`; else one bounded cell with exact coverage ⇒ `pass`; else `clear` (a fleet answer is `unknown(fleetScopeNotBounded)`).
 
 Support: `assumed ⊏ believed ⊏ proved`; freshness: `expired ⊏ stale ⊏ fresh`.
 
@@ -287,7 +308,7 @@ kind  := fleet | cell | host | unit | pod | ns | registry | repo
 3. Duplicate keys are rejected (Go token decoder + `UseNumber`; Python `object_pairs_hook`).
 4. Integers only, `[-2^63, 2^63-1]`; no floats, exponents, leading zeros, `+` or `-0`.
 5. Strings escape exactly `\"`, `\\`, `\n`, `\t`, and `\u00XX` (lowercase) for other code points `< 0x20`; raw UTF-8 elsewhere; no NFC/NFD; invalid UTF-8 and lone surrogates rejected.
-6. Array order is preserved, except set-like arrays: `completeFor`, `claims`, `reasons`, `discharges`, `set`, `subjects`, manifest `chunks`/`families`. `findings`/`repairs` are ordered arrays with their own semantic order (K2/D10); `items` is sorted by `(rule, canonical bindings)`; `premises` keeps positional order.
+6. Array order is preserved, except set-like arrays: `completeFor`, `claims`, `facts` (by `contentHash`), `reasons`, `discharges`, `set`, `subjects`, manifest `chunks`/`families`. `findings`/`repairs` are ordered arrays with their own semantic order (K2/D10); `items` is sorted by `(rule, canonical bindings)`; `premises` keeps positional order.
 
 Canonical acceptance is exactly `canonical(parse(bytes)) == bytes`.
 
@@ -304,6 +325,7 @@ verdictId  = hash("sumo-verdict", canonical(verdict without id))
 ruleId     = hash("sumo-rule",    canonical(normalized rule without id))
 policyPin  = hash("sumo-policy",  canonical(sorted rules by ruleId))
 bundleId   = hash("sumo-bundle",  canonical(bundle without id and sig))
+findingId  = hash("sumo-finding", canonical(finding without id and status))
 coverageId = hash("sumo-coverage",canonical(report without id))
 ```
 
@@ -318,6 +340,7 @@ Policy identity hashes parsed, normalized rules, never KIF bytes; variable names
 | materialized atoms | 2,000,000 | `resourceLimitExceeded` |
 | refutation candidates (join tuples) | 200,000 | `resourceLimitExceeded` |
 | refutation survivors | 10,000 | `resourceLimitExceeded` |
+| cell subjects (`maxSubjects`) | 10,000 | `cellTooLarge` |
 | proof nodes / proof bytes | 50,000 / 4 MiB | `resourceLimitExceeded` |
 | bundle bytes | 8 MiB | `resourceLimitExceeded` |
 | regex pattern / input | 1 KiB / 1 KiB | `blocked` |
@@ -417,7 +440,7 @@ repeat
     positive premise: rθ ∈ M, else fail
     builtin: evaluate; false/err ⇒ fail; blocked ⇒ B += (r,θ,missing)
     negative premise "not q(t)":
-      if q(t) ∈ M: fail (impossible in v1: q is EDB)
+      if q(t) ∈ M: fail (the EDB atom is present; witness: present)
       elif complete(q, family(q)) && fresh: premise holds
       else: B += (r,θ,family)
     all premises hold ⇒ Δ += headθ
@@ -435,29 +458,36 @@ until Δ = ∅ or a budget is exceeded
 gate(config, policySet):
   claim, manifest := lift(config)
   M := derive(claim, policySet)
-  if M has a violation: return violation + proofs          # no inventory needed
-  if policySet = []: warn(policyMatchedNothing); return clear with certs=[]
-  certs := []
+  if M has a violation:                                   # absence is not evaluated
+     return {verdicts: violationVerdicts(M), exit: 1}
+  if policySet = []: warn(policyMatchedNothing)
+  verdicts := []
   for each policy P:
-     if P is not clear-eligible: return unknown(clearNotEligible)
-     G := guard(P)                                          # rule 12
+     if P is not clear-eligible:
+         verdicts += unknown(clearNotEligible); continue
+     G := guard(P)                                         # rule 12
      if not completeAndFresh(G, claim, manifest):
-         return unknown(domainNotEnumerable)
-     subjects := inventory(G, claim)                        # finite, from the claim
+         verdicts += unknown(domainNotEnumerable); continue
+     subjects := inventory(G, claim)                       # finite, from the claim
      if subjects = []: warn(policyMatchedNothing)
-     items := []
+     cert := {kind:"refuted", goal:P.goal, guard:G, basis:familyBasis(G),
+              subjects:subjects, items:[]}
+     blocked := null
      for s in subjects:
-         f := refuteOne(P, s, claim)                        # §4.4, per-subject fragment
-         if f is blocked: return unknown(f.reason)
-         if f is violation: return violation + proof        # inconsistency caught
-         items += f.items
-     certs += {kind:"refuted", goal:P.goal, guard:G, basis:familyBasis(G),
-               subjects:subjects, items:sorted(items)}
-  return clear with certs
+         f := refuteOne(P, s, claim)                       # §4.4, per-subject fragment
+         if f is blocked: blocked := f.reason; break
+         if f is violation: cert := violation(f); break     # inconsistency caught
+         cert.items += f.items
+     if cert is violation: verdicts += cert; continue
+     if blocked != null: verdicts += unknown(blocked); continue
+     cert.items := sorted(cert.items)
+     verdicts += clear(cert)
+  return {verdicts: verdicts, exit: 1 if any violation else 2 if any unknown else 0}
 ```
 
+- `gate` yields **one verdict per policy**; `--json` emits `{verdicts:[...], exit}`. A violation verdict short-circuits absence: the other policies are not cleared. Exit is `1` on any violation, else `2` on any unknown, else `0`.
 - `clear` requires an enumerable, complete, fresh subject inventory — a lightweight precondition on the guard family, not the `pass` calculus, which remains stronger.
-- `gate --strict` promotes `policyMatchedNothing` to `unknown`; exit `2` fails CI.
+- `gate --strict` promotes `policyMatchedNothing` to `unknown`; CI fails on exit `2` (§8).
 - `ask` without an inventory returns `violation` with `proofs[]`, or `unknown(openGoalNotRefutable)`. It never returns `clear`.
 
 ### 4.4 Join-driven refutation
@@ -495,7 +525,7 @@ refuteOne(P, s, claim):
 | open, no finding | — | `unknown(openGoalNotRefutable)` |
 | any, not clear-eligible | — | `unknown(clearNotEligible)` |
 
-`blocked` is not WFS: WFS is a `full` profile, `blocked` is a refusal to answer.
+A derived `inconsistent/1` atom (from a `disjoint` declaration) returns `unknown(inconsistentPolicy)`, scoped to the affected policies. `blocked` is not WFS: WFS is a `full` profile, `blocked` is a refusal to answer.
 
 ---
 
@@ -524,7 +554,7 @@ check(bundle):
      naf     : every cited claim's completeFor contains the family;
                same artifact/versionToken; grade artifact/sealed;
                band fresh as of evaluatedAt; atom absent from every owner
-     present : the atom is in the cited claim (witness axiom)
+     present : the atom is in the cited claim
      refuted : goal ground; verify basis (guard family complete, fresh,
                artifact/sealed); recompute inventory(guard) = subjects;
                per subject recompute the join survivors; every survivor is
@@ -532,9 +562,9 @@ check(bundle):
                a survivor that satisfies every premise proves the goal in M,
                which invalidates this `clear`
      blocked : the named family is genuinely missing/stale/unsupported
- 7 status: violation if a proof derives the goal; clear if every proof is a
-   valid refuted whose goal covers the policy set; unknown if blocked;
-   unsupported per code
+ 7 status: violation if a proof derives the goal and every root fact is an
+   instance of the goal pattern; clear if every proof is a valid refuted whose
+   goal covers the policy set; unknown if blocked; unsupported per code
  8 bundle: signature (Mode C); signed bytes equal the canonical id
  9 budgets and rlimits                              else resourceLimitExceeded
 ```
@@ -593,23 +623,35 @@ check(bundle):
 
 ### 6.2 Findings and repairs
 
-- `findingId = hash("sumo-finding", canonical(finding without id and status))`; repairs cite it.
+- `findingId` is defined in §2.2; repairs cite it.
 - Findings are monotone: stale evidence makes a finding `historical`, never absent.
 - Repairs: `setOption`, `appendOption`, `setImage`. A repair is `verified` only after a **full-policy re-gate** discharges the target, adds no new finding, and adds no new `unknown` the target did not already have; otherwise `proposed`.
+
+Patch (the `edit` output and the `apply` input):
+
+```json
+{"v":"sumo-patch/1","id":"sha256:...","target":"host:web-1",
+ "option":"networking.firewall.allowedTCPPorts","op":"append",
+ "value":["num",5432],"expectedHash":"sha256:...","discharges":["sha256:FIND"],
+ "status":"verified"}
+```
+
+`op` is `append`, `set`, or `image` (OCI). `edit` renders the patch in native syntax; `apply` verifies `expectedHash` (the evaluation closure) before the effect. The patch is the only actuation input. A **repair** is a patch plus `edits` and `rank`; `Verdict.repairs[]` holds repairs, so no field is defined twice.
+
 - Rank: (new findings, re-lift diff size, edits, policy order, path), then id. `discharges[]` may name several findings.
 
 ### 6.3 Packs, relaxation, feeds
 
 - A pack is a content-addressed policy/declaration/feed set; duplicate `policyPin` with a different body ⇒ `policyConflict`; constraints are conjunctive; values compose by most-restrictive-wins; no cross-pack override in v1; packs are untrusted input with size/depth limits.
 - `(relax P R author reason expiry)` yields `P@R` and a new `policyPin`; the verdict displays the relaxation. Mode S has no keys: an unsigned opt-down is recorded with `signed:false` and can produce `clear`, never `pass`. Mode C/F require a signature; an expired relaxation is ignored.
-- `(feed id (pin …) (feedTimestamp …) (maxAge …))`: `feedAge = evaluatedAt − feedTimestamp`; `feedAge > maxAge` ⇒ `staleKnowledge` (compliance `unknown`, findings valid). A `pass` that depends on a feed needs a signed opt-down. `relativeTo = {feed:{pin,age}, evaluatedAt}`; an absolute claim is `absoluteClaim`.
+- `(feed id (pin …) (feedTimestamp …) (maxAge …))`: `feedAge = evaluatedAt − feedTimestamp`; `feedAge > maxAge` ⇒ `staleKnowledge` (compliance `unknown`, findings valid). A `pass` that depends on a feed needs a signed opt-down. `relativeTo.feed = {pin,age}` when a feed is used, else `null`; an absolute claim is `absoluteClaim`.
 - `inconsistentPolicy` is scoped to the affected policies, never the whole set.
 
 ### 6.4 Vacuity, `why-not`, evidence repairs
 
 - `policyMatchedNothing` is a warning; `--strict` promotes it. Static vacuity (no adapter produces the family) is a `lint` error; runtime emptiness is a warning.
 - `sumo explain --why-not GOAL` renders the `refuted`/`blocked` instances and the guard inventory.
-- `evidenceRepairs[]` is machine-readable:
+- `evidenceRepairs[]` is machine-readable; `action` is one of `observe`, `lift`, `feed`, `narrow`, `budget`:
 
 ```json
 {"code":"observationNotSealed","action":"observe","args":{"seal":true},"why":"run with privilege or attest a snapshot"}
@@ -633,7 +675,7 @@ check(bundle):
 ```
 
 - Write order: object temp → `fsync` → `rename` → `fsync(dir)`; index append → `fsync`; refs temp → rename. One writer (`flock`); a torn trailing index line is skipped; the index is rebuildable (`sumo store fsck`). Append-only, deduped by id.
-- `store export` is an alias of `bundle`.
+- Index line: `{"kind":"proof","id":"sha256:...","at":0}`. A snapshot is `{ids,hashes}`; no manifest format and no gossip. `store export` is an alias of `bundle`.
 - Caches are split (D9):
 
 ```
@@ -648,14 +690,15 @@ Timeless families (`ttl = 0`) have constant bands, so their verdicts cache forev
 ## 8. CLI
 
 ```
-sumo lift nixos|oci --config FILE [--verify] [--json]
-sumo ask GOAL [--claim FILE] [--policy FILE] [--evaluated-at T] [--json]
-sumo check PROOF|BUNDLE [--pubkey KEY] [--json]
-sumo bundle PROOF|VERDICT [-o FILE]
+sumo lift nixos --config FILE [--verify] [--json]
+sumo lift oci --image FILE [--json]
+sumo ask GOAL [--claim FILE] [--policy FILE] [--profile P] [--cell C] [--evaluated-at T] [--json]
+sumo check PROOF|BUNDLE [--claim FILE] [--policy FILE] [--pubkey KEY] [--json]
+sumo bundle PROOF|VERDICT|GATE [-o FILE]
 sumo verify BUNDLE --against PRIOR [--json]
 sumo explain PROOF|BUNDLE|GOAL [--why-not] [--json]
 sumo plan GOAL [--json]
-sumo gate --config FILE --policy FILE [--strict] [--evaluated-at T] [--json]
+sumo gate --config FILE --policy FILE [--strict] [--evaluated-at T] [--json]   # one verdict per policy; --json = {verdicts,exit}
 sumo lint CONFIG [--json]
 sumo policy new|test|show
 sumo observe nixos [--seal] [--json]
@@ -665,6 +708,8 @@ sumo version
 ```
 
 - Exit `0` clear/pass, `1` violation, `2` unknown/unsupported, `3` error. CI must fail on 2.
+- `check`: exit `0` valid, `2` invalid, `3` error. `verify`: `0` no delta, `1` delta reported, `3` error.
+- `status --json` reports `{profiles, semanticsVersion, engine, checker, store, pins:{policy, corpus, feeds}}`.
 - `lift nixos` shells to `nix eval` over `reasoner/lift-config.nix`; there is no Go re-implementation (K1).
 - `wire` and `apply` are demand-gated (§14 appendix); their verbs are specified there.
 - Migration: `guard`→`gate`, `repair`→`plan`→`apply`, `refresh`→`lift`/`observe`+`store add`, `pack`→`bundle`, `audit`→`bundle`+`check`, `caps`/`closure`/`whatif`/`drift`/`dashboard`→`status --json`/`explain --why-not`, `cicheck`→`check --pubkey`, `--facts`/`--rules`→`--claim`/`--policy`.
@@ -705,11 +750,11 @@ Levels L0–L3; an unsupported verb returns `unsupported(code)`. `gate`, `export
 
 | Tier | Mechanism | Refuses | Status |
 |---|---|---|---|
-| **1. eval** | pure-Nix `reasoner/config-gate.nix` + `mkChecked` throw + `proof-check.nix` re-check | evaluation of the configuration (≈0.05 s on the 395-fact postgres config) | ships |
+| **1. eval** | pure-Nix `reasoner/config-gate.nix` + `mkChecked` throw + `proof-check.nix` re-check | evaluation, for the **lint-level** policy slice (≈0.05 s on the 395-fact postgres config) | ships |
 | **2. build/CI** | Go `sumo gate` → bundle → `system.checks` or `nix flake check` / CI | a check, not `system.build.toplevel` | ships |
 | — | IFD refusal of the system derivation | — | not claimed |
 
-- Headline: *a configuration that fails policy cannot be evaluated — and the same proof is a substitutable check artifact.*
+- Headline: *a configuration that fails the lint-level policy slice cannot be evaluated — and the full-gate proof is a substitutable check artifact.*
 - `config-gate.nix:22` queries `policyViolation` as an **open** goal and `:57` sets `pass` on zero results. Under this spec that is `clear` only with a complete guard inventory; otherwise `unknown(domainNotEnumerable)`. That is the soundness fix in the existing gate.
 - Timeless gates pin `evaluatedAt = 0`, so the proof is a reproducible store path and can be shared through a binary cache; `evaluatedAt = now` would be non-deterministic and not substitutable.
 
@@ -740,6 +785,19 @@ Discharge for cell `S` requires all seven:
 | 6 | every claim fresh as of `evaluatedAt` | `staleEvidence` |
 | 7 | feed pin present, `feedAge ≤ maxAge` | `staleKnowledge` |
 
+CoverageReport:
+
+```json
+{"v":"sumo-coverage/1","id":"sha256:...","cell":"cell:prod-eu",
+ "policy":"NoGPLInClosure",
+ "fraction":{"num":57,"den":60},
+ "families":[{"family":"declaredService","status":"covered","code":null},
+             {"family":"listener","status":"missing","code":"familyNotAttested"}],
+ "gaps":[{"family":"listener","code":"familyNotAttested"}]}
+```
+
+A family `status` is `covered` (a complete, fresh claim), `missing` (no claim), or `unsampled` (scan/sampled: cannot license absence). `pass` is constructed, never inferred: `status = pass` iff every `refuted` certificate is valid, `fraction.num == fraction.den`, every family is `covered`, `cell` is bounded, and the seven conditions above hold; `support.grade = proved`, `support.freshness` = the minimum band. Otherwise the status is `clear` (some family missing) or `unknown` (a condition fails, with its code).
+
 - Conditions 1 and 2 are opposite directions: "someone covers `S`" vs "the owner attests the family".
 - No epochs or revocation; ownership and keys replace them.
 - `fraction = {num, den}` integers; exact `pass` iff `num == den`; `coverage.id` is hashed.
@@ -761,7 +819,7 @@ Discharge for cell `S` requires all seven:
 - Envelope `{v, id, kind, from, peer, scope, seq, hash, sig, body}`; `seq` is a per-`(scope,family)` high-water mark.
 - HELLO must match `wire` and `semanticsVersion`; policy pins may differ per ASK.
 - REFUSE maps to HTTP `429` quota, `409` conflict/seq, `403` authorization, `400` schema.
-- Identity: key hashes; `peers.json` pins keys and scopes; no TOFU; no epochs or revocation in v1.
+- Identity: claims and manifests are ed25519-signed; `instanceId`/`peerId` are key hashes; `peers.json` pins keys and scopes; no TOFU; no epochs or revocation in v1.
 - Intake: canonical bytes → hash → signature → authorization → freshness → re-check. A valid proof is `proved`; an absent proof is `believed`; a failed proof is rejected. A partition is `unknown(scopeUnavailable)`.
 - Residual risk: an authorized peer can sign a false `completeFor` and produce a false `clear`; V1 guards `pass`, V2 guards `clear`. Mitigation: `requireGrade {kind:"support", value:"proved"}` for high-stakes absence, plus corroboration. Stated, not fixed.
 - Mode C is the real adopter: one owner, CI re-checks the developer's bundle.
@@ -797,8 +855,21 @@ States `VERIFY → APPLY → POST_VERIFY → SETTLED`; failure `REFUSED | ABORTE
 | **oracle** | 16 | `full` tag (7): `unit/wfs`, `unit/congruence`, `unit/equivalents`, `unit/temporal`, `unit/soft-rules`, `unit/existentials`, `unit/disjunctive`; `nix-only` tag (9): `default`, `bags`, `decide`, `hf`, `org`, `pyai`, `ingest-smoke`, `ingest-report`, `proof-check` | frozen Nix engine |
 | infra | 4 | `metavisor-smoke`, `cache-smoke`, `sumo-facts`, README check | both |
 
-- M1 gate: **11 core vector suites on Go, all 27 Nix tests on the frozen Nix engine.** Each core Nix test is the oracle; its mirrored JSON vectors consume the oracle claim and exercise the Go engine; they never re-run the Nix lift. The counts are generated from the test list, never hardcoded.
+- §13.1 is the single source of test counts. M1 gate: **11 core vector suites on Go, all 27 Nix tests on the frozen Nix engine.** Each core Nix test is the oracle; its mirrored JSON vectors consume the oracle claim and exercise the Go engine; they never re-run the Nix lift. The counts are generated from the test list, never hardcoded.
 - `unit/drift` maps legacy `pass` → `clear` (no coverage); `rules` maps `policyViolation` → `violation`. No assertion is weakened.
+
+| Suite | Content | Milestone |
+|---|---|---|
+| `slice` | fixture claim → ask/check/bundle/explain | M0a |
+| `schema` | schemas validate every vector and generated artifact | M0a |
+| `core` | parser, canonical bytes, hashes, stratification, fixpoint, NAF, gates, budgets | M1 |
+| `proof` | DAG validity, tamper, blocked, refuted, checker independence | M2 |
+| `gate` | policies, findings, repairs, ranking | M3 |
+| `coverage` | closure, seven conditions, bounded cell, fraction | M4 |
+| `adapter` | NixOS lift/observe/edit; OCI lift; unsupported verbs | M6 |
+| `federate` | signed claim, intake, refusal, partition | M7 |
+| `control` | precondition drift, idempotence, rollback, ambiguity | M8 |
+| `diff` | three-way differential and metamorphic relations | M2 |
 
 ### 13.2 Vectors
 
@@ -840,6 +911,18 @@ The list is the v1 seed; every code gains a vector as it is implemented, and eve
 - Per-code `unknown` rates are published with a reference-host target: **< 20% `unknown`** on the firewall/CVE packs. Evidence repairs make the target actionable.
 - `sumo.tests` (84 `.tq` files) is the external corpus: core-compatible vectors plus a generated capability atlas.
 
+### 13.8 Scenes
+
+| Scene | Proves | Mode |
+|---|---|---|
+| 01 | proof + re-hashed tamper: checker accepts, tampered variants refused | S |
+| 02 | capability atlas: known/unknown/why-not | S |
+| 03 | breadth: org pages, engine-agnostic | S |
+| 04 | crosswalk: explicit nulls | S |
+| 05 | gate + relaxation: one-edit repairs | S |
+| 06 | CI re-checks a developer bundle | C |
+| 07 | three platforms, one core policy | F |
+
 ### 13.6 CI gates (fail-closed)
 
 - `go test ./...`, `go vet ./...`.
@@ -847,7 +930,7 @@ The list is the v1 seed; every code gains a vector as it is implemented, and eve
 - JSON Schemas validate vectors and the generated Appendix A (`tools/check-appendix.sh` is real from M0a).
 - T1 on shared claims; T2 twice; `lift-stable`.
 - Checker: zero Go imports; naive + re-hashed tamper classes.
-- Exit 2 fails CI; `--strict` where a pipeline might ignore it.
+- Exit codes and fail-closed CI: §8.
 - `./demo/run` diff reviewed; `./tools/check-readme.sh`.
 
 ### 13.7 Threat model, quotas, simulator
@@ -860,7 +943,9 @@ Untrusted KIF/JSON/proof/lift: depth bombs, cyclic DAGs, quadratic joins, budget
 
 ## 14. Milestones
 
-Probes first (§0.4). No time estimates; every milestone ends with a command.
+**Build and distribution.** `go build ./cmd/sumo` with `CGO_ENABLED=0`: one static binary, Linux x86_64/aarch64 and macOS aarch64. The checker is a Python 3.11+ stdlib script (wheel or vendored file); it imports nothing from Go. No Java/Graal, no JDK. LGPL-2.1; static-link analysis is §18. Proofs are ordinary store paths and substitute through a binary cache.
+
+Probes first (§0.6). No time estimates; every milestone ends with a command.
 
 ### M0a — Executable spec and probes
 
@@ -894,12 +979,18 @@ $ sumo lift nixos --config ... --verify
 $ ./demo/run
 ```
 
+**Kill:** if the claim id changes across re-lifts at a pinned nixpkgs, stop and fix the lift; no gate work.
+
 ### M1 — Core hardening, lift determinism, caches
 
 - [ ] Fragment rules 11–12; taxonomy materialization; `clearNotEligible`.
 - [ ] `lift-stable` on core configs; T1 on shared claims; registry and schema lint.
 - [ ] Reasoning/verdict cache split; timeless eternal cache.
 - [ ] 11 core vector suites on Go; 27 oracle tests on Nix (counts generated).
+
+**Acceptance:** `go test ./... && go vet ./...`; `./conformance/run --suite core,schema`; `./run-tests.sh`.
+
+**Kill:** if a core vector needs `full` semantics, move the vector to `oracle`, never the semantics.
 
 ### M2 — Checker, bundles, tamper, audit
 
@@ -908,6 +999,10 @@ $ ./demo/run
 - [ ] `sumo verify --against prior.bundle`.
 - [ ] Three-way differential + metamorphic relations.
 
+**Acceptance:** `./conformance/run --suite proof,diff`; `sumo check /tmp/tampered.json` exits `2`; `sumo check /tmp/bundle.json` works offline.
+
+**Kill:** if the checker needs engine code, the proof format is too large; shrink it, never call the engine.
+
 ### M3 — Products: repairs, drift, tier-2 door
 
 - [ ] Repairs positive-bound; full-policy re-gate; blast-radius ranking.
@@ -915,17 +1010,46 @@ $ ./demo/run
 - [ ] Tier-2 check derivation; timeless `evaluatedAt = 0`; cache demo.
 - [ ] `evidenceRepairs[]`; `unknown` rate target.
 
-### M4–M6
+**Acceptance:** `sumo gate --config examples/nixos/configuration.nix --policy policies/firewall.kif`; `nix build .#checks.x86_64-linux.policy`; `./demo/run`.
 
-M4: coverage and `pass` (§10). M5: store, audit, TUI. M6: OCI adapter, same core policy, LOC reported.
+**Kill:** if tier 2 cannot consume the proof without IFD, ship the CI door and retitle the headline.
+
+### M4 — Coverage and `pass`
+
+- [ ] `closure(P)`, the seven conditions, `fraction`, bounded cell, `CoverageReport`.
+- [ ] `pass` per policy; coverage **reporting** survives the kill.
+- [ ] Vectors for every condition, positive and negative.
+
+**Acceptance:** `sumo ask '(violation ?x NoGPLInClosure)' --profile pass --cell cell:prod-eu`; `./conformance/run --suite coverage`.
+
+**Kill:** if discharge is intractable, keep coverage **reporting** and drop the `pass` constructor.
+
+### M5 — Store, audit, dashboard
+
+- [ ] Objects + index + lock + fsck; reasoning/verdict cache split.
+- [ ] `sumo verify --against prior.bundle`; TUI reads `status --json` and `ask --json`.
+
+**Acceptance:** `sumo store fsck`; `sumo verify /tmp/b.json --against /tmp/a.json`; `./demo/tui/sumo-tui --dump`.
+
+### M6 — Second adapter (OCI)
+
+- [ ] L0/L1; `licenseOf` from labels/SBOM; one core policy unchanged; LOC reported.
+- [ ] Unsupported verbs return a code.
+
+**Acceptance:** `sumo lift oci --image fixtures/image.json`; `./conformance/run --suite adapter`.
+
+**Kill:** if OCI needs an engine change, the adapter contract is wrong; redesign before a third adapter.
 
 ### Demand-gated appendix (M7/M8)
 
 M7 federation and M8 control ship only with a concrete adopter (first: CI re-checks a developer bundle). Their sections (§11, §12) are normative, but no v1 milestone depends on them.
 
+- **M7 acceptance:** `sumo wire serve`; `./conformance/run --suite federate`; a tampered claim is refused, a partition yields `unknown(scopeUnavailable)`.
+- **M8 acceptance:** `sumo apply --dry-run`; `./conformance/run --suite control`; CAS mismatch refuses, re-delivery does not double-apply, a crash at APPLY ends `NEEDS_OPERATOR`.
+
 ---
 
-## 15. Requirements (56)
+## 15. Requirements (56; traceability only, Part I is normative)
 
 | Id | Requirement | Milestone | Usable form |
 |---|---|---|---|
@@ -982,7 +1106,7 @@ M7 federation and M8 control ship only with a concrete adopter (first: CI re-che
 | R-51 | differential + metamorphic suites (three-way) | M2 | `conformance --suite diff` |
 | R-52 | proof byte cap + iterative topo sort | M2 | `proof` suite |
 | R-53 | clear-eligible fragment (EDB-only bodies) + `clearNotEligible` | M1 | fragment vectors |
-| R-54 | gate decomposition over a complete guard inventory | M0b | `sumo gate` |
+| R-54 | gate decomposition: one verdict per policy over a complete guard inventory | M0b | `sumo gate` |
 | R-55 | deterministic single lift; `lift-stable`; manifest; `--verify` | M0b/M1 | `lift-stable` |
 | R-56 | executable spec: JSON Schemas normative, generated appendix | M0a | `--suite schema` |
 
@@ -1039,7 +1163,7 @@ M7 federation and M8 control ship only with a concrete adopter (first: CI re-che
 
 **Claim:** `declaredService`, `declaredRunning`, `portDeclared` (`num 5432`), `firewallTcpOption`, `firewallTcpAllowed` (`num 80`); `completeFor` = `declaredService`, `declaredFirewall`; manifest pinned; `ttl = 0`.
 
-**Proof:** axioms A1–A5; `naf` N1 `basis {claims:[CLAIM], family:"declaredFirewall", sensorGrade:"artifact", versionToken:null, ageAtEval:0}`; rule R1 with `premises [A1,A2,A3,A5,N1]`; context `manifest`, `source`, `evaluatedAt = 0`.
+**Proof:** axioms A1–A5; `naf` N1 `basis {claims:[CLAIM], family:"declaredFirewall", sensorGrade:"artifact", versionToken:null, ageAtEval:0}`; rule R1 with `premises [A1,A2,A3,A5,N1]`; claim `source` (closure pin); context `manifest`, `evaluatedAt = 0`.
 
 **Verdict:** `violation`; `findings:[FIND]`; `support {grade:"proved", freshness:"fresh"}`; `proofs:[PROOF]`; `relativeTo.evaluatedAt = 0`; repair `appendOption networking.firewall.allowedTCPPorts 5432` → `[ 80 5432 ]`; full re-gate: no new finding and no new `unknown` ⇒ `verified`.
 
@@ -1121,7 +1245,7 @@ See §5.3. Three rules that must not drift: `proofs[]` (never `proof`), context 
 | D2 | join-driven refutation; survivors are the budget unit | §4.4 |
 | D3 | clear-eligible fragment; `clearNotEligible` | §3.3 |
 | D4 | `present` node | §1.5 |
-| D5 | numeric ports; positive-bound repairs; `context.source` | §8.1, §6.1, App. A |
+| D5 | numeric ports; positive-bound repairs; `claim.source` | §8.1, §6.1, App. A |
 | D6 | `err` results, `count/2`, type-directed comparison, `x.y.*` | §3.4, §1.1 |
 | D7 | manifest pinned; dropped-chunk tamper | §1.3, §13.3 |
 | D8 | two-tier door; honest `config-gate.nix` fix | §9.4 |
@@ -1149,14 +1273,7 @@ See §5.3. Three rules that must not drift: `proofs[]` (never `proof`), context 
 | X4 | Verdict, FactMeta, claim, manifest, proof, node, coverage schemas inlined; no superseded reference is normative | §1, §10 |
 | X5 | candidate budget checked during joins | §4.4 |
 | X6 | the checker recomputes the guard inventory, not just the items | §5.2 |
-| K1 | one NixOS lift; `T1-L` deferred, `lift-stable` is the v1 test | §9.2, §5.4 |
-| K2 | one `proofs[]` array | §1.6, §5.3 |
-| K3 | one `refuted` certificate replaces per-instance nodes | §1.5 |
-| K4 | two partitions, all 27 tests, `full`/`nix-only` as tags | §13.1 |
-| K5 | one `explain` + `--why-not`; `check --pubkey`; `store export` alias | §8 |
-| K6 | `support.leaf` dropped; `proofs[0]`/`coverage.id` carry it | §1.6, §10 |
-| K7 | `absent`/`refute` are `full` kinds, not v1 | §1.5, §5.1 |
-| K8 | JSON Schemas normative; Markdown, vectors, Appendix A generated | §0.2, §13.6 |
+| K1–K8 | one lift, one `proofs[]`, one `refuted`, two partitions, one `explain`, no `support.leaf`, `full`-only kinds, one schema source | §0.4 |
 
 ---
 
